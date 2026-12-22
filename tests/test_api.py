@@ -62,6 +62,19 @@ assert before == snapshot()
         errorbuddy.disable()
         self.assertIs(sys.excepthook, foreign)
 
+    def test_foreign_hook_delegates_to_old_wrapper(self):
+        native = sys.excepthook = Mock()
+        errorbuddy.enable()
+        saved = sys.excepthook
+        sys.excepthook = lambda *args: saved(*args)
+        errorbuddy.disable()
+        errorbuddy.enable()
+        error = ValueError()
+        with patch("sys.stderr", new_callable=io.StringIO) as output:
+            sys.excepthook(ValueError, error, None)
+            self.assertEqual(output.getvalue().count("Cause:"), 1)
+        native.assert_called_once_with(ValueError, error, None)
+
     def test_validation(self):
         before = sys.excepthook
         for field in ("language", "suggestions", "show_source", "show_variables"):

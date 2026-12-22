@@ -4,7 +4,7 @@
 
 Windows 11 build 26300, CPython 3.12.10 (64-bit), Intel Core i7-8650U
 (4 cores), 15.9 GiB RAM and local SSD. The checkout and installed wheel
-each passed 34 tests. Reproduce with the [README commands](README.md#verification).
+each passed 36 tests. Reproduce with the [README commands](README.md#verification).
 
 | Acceptance cases | Evidence |
 | --- | --- |

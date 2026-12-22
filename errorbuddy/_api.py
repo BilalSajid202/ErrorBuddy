@@ -64,7 +64,11 @@ def _report(error, tb, options):
         if number and 0 < number <= sys.maxsize:
             header += f":{number}" if path else f" at line {number}"
     elif tb:
-        header += f" at {tb.tb_frame.f_code.co_filename}:{tb.tb_lineno}"
+        path = tb.tb_frame.f_code.co_filename
+        if type(path) is str and path:
+            header += f" at {path}:{tb.tb_lineno}"
+        else:
+            header += f" at line {tb.tb_lineno}"
     try:
         rule, *parts = analyze(error, tb, *options)
         return _render(f"{rule} {header}", *parts)
@@ -104,6 +108,10 @@ class _Hook:
         self.options = options
 
     def __call__(self, cls, error, tb):
+        if self is not _installed:
+            # A foreign hook can retain an old wrapper as its delegate. Keep
+            # the chain to Python intact without appending a second report.
+            return self.previous(cls, error, tb)
         if getattr(_busy, "active", False):
             return
         _busy.active = True

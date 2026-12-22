@@ -11,7 +11,7 @@ MAX_BYTES = 256 * 1024
 
 
 def source_line(path, number):
-    if (not path or type(number) is not int or number < 1
+    if (type(path) is not str or not path or type(number) is not int or number < 1
             or path.startswith("<") or path.replace("\\", "/").startswith("//")
             or "://" in path):
         return None

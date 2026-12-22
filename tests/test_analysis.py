@@ -112,6 +112,21 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual(calls, [])
         self.assertEqual(before, Path(__file__).read_bytes())
 
+    def test_custom_filename(self):
+        calls = []
+
+        class Filename(str):
+            def trap(self, *args):
+                calls.append(1)
+                raise AssertionError
+            __format__ = __str__ = __len__ = startswith = trap
+
+        code = compile("1 / 0", Filename("example.py"), "exec")
+        error = capture(lambda: exec(code, {}))
+        calls.clear()
+        self.assertIn("ERR-07", report(error))
+        self.assertEqual(calls, [])
+
     def test_source_limits(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "src.py"
