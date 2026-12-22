@@ -37,6 +37,8 @@ traceback formatting.
 
 The [acceptance workflow](.github/workflows/acceptance.yml) runs source and
 offline wheel checks on Linux 3.10–3.14, Windows 3.10/3.14 and macOS 3.10/3.14.
+The two macOS versions run sequentially on one Intel runner. Each step verifies
+the active interpreter version before running the suite.
 See [GitHub Actions](https://github.com/BilalSajid202/ErrorBuddy/actions/workflows/acceptance.yml)
 for results by revision. The MIT-licensed distribution is `errorbuddy-offline`.
 The release workflow checks both distributions with Twine and tests the same

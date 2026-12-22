@@ -49,12 +49,17 @@ committing. Use a new version for each release.
 ## Publish the verified artifacts
 
 1. Open [Acceptance and PyPI release](https://github.com/BilalSajid202/ErrorBuddy/actions/workflows/acceptance.yml).
-   Pushes and pull requests build and check distributions without publishing.
+   Wait for the **push** run on the intended `main` commit to succeed. Eight
+   test jobs cover nine combinations. One Intel macOS runner checks 3.10 and
+   3.14 in sequence. Each interpreter runs the source suite and the offline
+   installation checks against the same wheel.
 2. Select **Run workflow** on `main`. An empty version runs checks only.
-   Entering the exact package version requests a **public upload** after the
-   build and all nine test combinations pass.
-3. Review the run and approve the environment if configured. The publish job
-   downloads the same `distributions` artifact used by the matrix. It uses
+   Entering the exact package version requests a **public upload**. The
+   workflow looks up a successful push run for that same commit and downloads
+   its `distributions` artifact. It checks the filenames and reruns Twine
+   without rebuilding or scheduling another platform matrix.
+3. Review the source run link in the workflow summary and approve the environment
+   if configured. The publish job uses the verified run's artifacts and
    [PyPI Trusted Publishing](https://docs.pypi.org/trusted-publishers/using-a-publisher/).
 4. Verify the owner, version, source link, wheel and source archive on the
    [project page](https://pypi.org/project/errorbuddy-offline/). In a fresh
@@ -65,6 +70,10 @@ python -m pip install --only-binary=:all: --no-deps errorbuddy-offline==1.0.0
 python -m errorbuddy --version
 python -c "import errorbuddy as eb; assert eb.diagnose(TimeoutError())['rule_id'] == 'RT-01'"
 ```
+
+If the main push run failed or its artifacts expired, rerun all jobs on that
+push and wait for success before requesting publication. A pull request or
+checks-only manual run cannot supply a release artifact.
 
 If a publish job fails, inspect the PyPI project and job logs before retrying.
 For an identity mismatch, compare the owner, repository, workflow filename and
