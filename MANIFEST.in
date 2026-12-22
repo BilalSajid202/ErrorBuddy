@@ -1,0 +1,5 @@
+include LICENSE README.md CATALOG.md CHANGELOG.md EVIDENCE.md MILESTONES.md ErrorBuddy-SRS.md RELEASING.md
+recursive-include examples *.py
+recursive-include tests *.py
+recursive-include tools *.py
+recursive-include evidence *.json *.json.gz

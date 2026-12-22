@@ -1,10 +1,54 @@
-name: Acceptance
-on: [push, pull_request]
+name: Acceptance and PyPI release
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version to publish from main (leave empty for checks only)"
+        type: string
+        required: false
+
 permissions:
   contents: read
 
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install build twine
+      - name: Verify version and generated catalog
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+        run: |
+          python - <<'PY'
+          import os
+          from errorbuddy import __version__
+          requested = os.environ["REQUESTED_VERSION"]
+          if requested and requested != __version__:
+              raise SystemExit("Requested version differs from the package version")
+          PY
+          python -m tools.catalog
+          git diff --exit-code -- CATALOG.md
+      - name: Build the source archive and its wheel
+        run: |
+          python -m build
+          python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: distributions
+          path: dist/
+          if-no-files-found: error
+
   test:
+    needs: build
     strategy:
       fail-fast: false
       matrix:
@@ -17,16 +61,31 @@ jobs:
           - {os: macos-latest, python: '3.14'}
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: ${{ matrix.python }}
-      - run: python -m unittest discover -v
-      - run: python -m pip install --upgrade pip "setuptools>=77"
-      - run: python -m pip wheel --no-index --no-deps --no-build-isolation --wheel-dir dist .
-      - run: python -m tools.offline
-      - uses: actions/upload-artifact@v4
-        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: errorbuddy-wheel
-          path: dist/*.whl
+          name: distributions
+          path: dist/
+      - run: python -m unittest discover -v
+      - run: python -m pip install --upgrade pip
+      - run: python -m tools.offline
+
+  publish:
+    needs: [build, test]
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.version != ''
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    concurrency: pypi-release
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: distributions
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1

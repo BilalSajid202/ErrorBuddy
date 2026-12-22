@@ -37,7 +37,7 @@ traceback formatting.
 
 The [acceptance workflow](.github/workflows/acceptance.yml) runs source and
 offline wheel checks on Linux 3.10–3.14, Windows 3.10/3.14 and macOS 3.10/3.14.
-Check the workflow results for the exact revision before release. The wheel
-uses the proposed name `errorbuddy`. Maintainer confirmation of the public
-distribution name and license is pending. No license grant or registry
-publication is included.
+See [GitHub Actions](https://github.com/BilalSajid202/ErrorBuddy/actions/workflows/acceptance.yml)
+for results by revision. The MIT-licensed distribution is `errorbuddy-offline`.
+The release workflow checks both distributions with Twine and tests the same
+wheel on every platform before allowing a manual PyPI publication.

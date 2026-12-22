@@ -39,12 +39,16 @@ sys.addaudithook(audit)
 
 
 def check(work):
-    wheel, = (ROOT / "dist").glob("errorbuddy-*.whl")
+    wheel, = (ROOT / "dist").glob("errorbuddy_offline-*.whl")
     with zipfile.ZipFile(wheel) as archive:
         metadata, = (item for item in archive.namelist() if item.endswith(".dist-info/METADATA"))
         message = email.message_from_bytes(archive.read(metadata))
         assert not message.get_all("Requires-Dist")
-        assert message["Version"] == "1.0.0"
+        assert message["Name"] == "errorbuddy-offline"
+        assert message["License-Expression"] == "MIT"
+        assert message["Requires-Python"] == ">=3.10"
+        assert message["Description-Content-Type"].startswith("text/markdown")
+        assert any(name.endswith(".dist-info/licenses/LICENSE") for name in archive.namelist())
     prefix = work / "venv"
     venv.EnvBuilder(with_pip=False).create(prefix)
     python = prefix / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
@@ -80,7 +84,9 @@ def check(work):
         return output
 
     try:
-        run("-c", "import sitecustomize, errorbuddy, sys; assert errorbuddy.__file__.startswith(sys.prefix)")
+        run("-c", "import sitecustomize, errorbuddy, sys; from importlib.metadata import version; "
+            "assert errorbuddy.__file__.startswith(sys.prefix); "
+            "assert version('errorbuddy-offline') == errorbuddy.__version__")
         run("-m", "errorbuddy", "--version", contains=message["Version"])
         run(examples / "manual.py", contains="ERR-03")
         run(examples / "automatic.py", status=1, contains="ERR-02")
