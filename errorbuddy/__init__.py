@@ -2,5 +2,7 @@
 
 from ._api import disable, enable, explain
 
-__version__ = "0.3.0"
-__all__ = ["enable", "disable", "explain", "__version__"]
+from ._production import diagnose
+
+__version__ = "0.4.0"
+__all__ = ["enable", "disable", "explain", "diagnose", "__version__"]

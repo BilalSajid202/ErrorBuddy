@@ -169,7 +169,7 @@ def _syntax(error, suggestions, show_source):
 
 
 def analyze(error, tb, suggestions, show_source, show_variables):
-    rule = classify(error)
+    rule, _ = classify(error)
     if rule == "ERR-10":
         return _syntax(error, suggestions, show_source)
     cause, check = RULES[rule]
