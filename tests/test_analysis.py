@@ -16,13 +16,25 @@ class AnalysisTests(unittest.TestCase):
         items = [1, 2, 3]
         user = {"username": "private"}
         text = "secret"
+        def conversion():
+            return int("three")
+
+        def index():
+            return items[5]
+
+        def key():
+            return user["usernme"]
+
+        def attribute():
+            return text.uppper()
+
         def missing_module():
             import nonexistent_errorbuddy_module
         cases = [
-            (lambda: int("three"), "03", "valid integer", "input format"),
-            (lambda: items[5], "04", "0 through 2 and -3 through -1", "length"),
-            (lambda: user["usernme"], "05", "missing", "username"),
-            (lambda: text.uppper(), "06", "attribute", "meant upper"),
+            (conversion, "03", "valid integer", "input format"),
+            (index, "04", "0 through 2 and -3 through -1", "length"),
+            (key, "05", "missing", "username"),
+            (attribute, "06", "attribute", "meant upper"),
             (lambda: open("missing-errorbuddy-123.file"), "08", "path", "working directory"),
             (missing_module, "09", "resolve", "active interpreter"),
         ]
@@ -47,9 +59,11 @@ class AnalysisTests(unittest.TestCase):
 
     def test_bounds(self):
         items = []
-        self.assertIn("no valid index", report(capture(lambda: items[0])))
+        empty = capture(lambda: items[0])
+        self.assertIn("no valid index", report(empty))
         items.extend([0, 1, 2])
-        self.assertIn("-3 through -1", report(capture(lambda: items[-4])))
+        negative = capture(lambda: items[-4])
+        self.assertIn("-3 through -1", report(negative))
 
     def test_matching_limits(self):
         self.assertEqual(closest("abcde", ["abcdf"]), "abcdf")

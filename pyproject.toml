@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "errorbuddy"
+dynamic = ["version"]
+description = "Offline Python exception explanations and bounded production diagnostics"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.setuptools]
+packages = ["errorbuddy"]
+
+[tool.setuptools.dynamic]
+version = {attr = "errorbuddy.__version__"}
+
+[tool.setuptools.data-files]
+"share/errorbuddy" = ["README.md", "CHANGELOG.md", "CATALOG.md"]
+"share/errorbuddy/examples" = ["examples/*.py"]

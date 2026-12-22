@@ -1,0 +1,23 @@
+{
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 142 Stepping 10, GenuineIntel",
+  "version": "1.0.0",
+  "benchmark_sha256": "2243dfa62d38c3fdc1875a6af26a8faa40bd0eb3c67c98cfc74e1d7aef52a7fb",
+  "enabled_median_ms": 100.2648,
+  "disabled_median_ms": 97.2264,
+  "ratio": 1.0312507713954235,
+  "p95_ms": {
+    "ERR-01": 4.202,
+    "ERR-02": 0.7593,
+    "ERR-03": 0.7256,
+    "ERR-04": 0.7879,
+    "ERR-05": 0.8258,
+    "ERR-06": 2.0519,
+    "ERR-07": 0.5567,
+    "ERR-08": 0.6872,
+    "ERR-09": 0.5915,
+    "ERR-10": 0.1482,
+    "production": 0.0105
+  }
+}

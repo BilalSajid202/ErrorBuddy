@@ -1,6 +1,7 @@
 """Public development APIs. Only enable() changes reporting behavior."""
 
 import sys
+import unicodedata
 from threading import local
 
 from ._analysis import analyze, syntax_field, type_name
@@ -20,14 +21,25 @@ def _options(language, suggestions, show_source, show_variables):
 
 
 def _short(text):
-    text = "".join(c if c.isprintable() else ascii(c)[1:-1] for c in text.expandtabs(8))
-    return text if len(text) <= 120 else text[:117] + "..."
+    # Bound both code points and terminal columns, including escaped controls.
+    output = []
+    width = 0
+    for char in text[:121].expandtabs(8):
+        token = char if char.isprintable() else ascii(char)[1:-1]
+        columns = 2 if len(token) == 1 and unicodedata.east_asian_width(char) in "WF" else len(token)
+        if width + columns > 120:
+            while width > 117:
+                width -= output.pop()[1]
+            return "".join(item for item, _ in output) + "..."
+        output.append((token, columns))
+        width += columns
+    return "".join(item for item, _ in output)
 
 
 def _render(header, cause, check, line, variables, example, marker=None):
     rows = [header]
     if line:
-        rows.append("    " + line.expandtabs(8))
+        rows.append("    " + line[:121].expandtabs(8))
         if marker:
             rows.append("    " + marker)
     rows.append("Cause: " + cause)

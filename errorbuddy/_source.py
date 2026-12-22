@@ -40,15 +40,25 @@ def failure_node(line, tb, kind):
         return None
     nodes = [n for n in ast.walk(tree) if isinstance(n, kind)]
     code = tb.tb_frame.f_code
+    precise = False
     if hasattr(code, "co_positions") and tb.tb_lasti >= 0:
         index = tb.tb_lasti // 2
         position = next(islice(code.co_positions(), index, index + 1), None)
         if position and position[2] is not None:
+            precise = True
             start, end, col, stop = position
             if start != end or start != tb.tb_lineno:
                 return None
             nodes = [n for n in nodes if n.col_offset + indent == col
                      and n.end_col_offset + indent == stop]
-    elif len(tree.body) != 1:
-        return None
+    if not precise:
+        if len(tree.body) != 1:
+            return None
+        # Without instruction columns avoid choosing between sibling expressions.
+        for part in ast.walk(tree):
+            if isinstance(part, (ast.Tuple, ast.List, ast.BoolOp)) and len(
+                    part.values if isinstance(part, ast.BoolOp) else part.elts) > 1:
+                return None
+            if isinstance(part, ast.Call) and len(part.args) + len(part.keywords) > 1:
+                return None
     return nodes[0] if len(nodes) == 1 else None

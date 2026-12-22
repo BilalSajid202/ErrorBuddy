@@ -75,6 +75,7 @@ RUNTIME = (
     (PermissionError, "RT-04"), (MemoryError, "RT-07"),
     (RecursionError, "RT-08"), (RuntimeError, "RT-09"),
 )
+CLASS_RULES = RUNTIME + CORE
 OS_CODES = {errno.ENOSPC: "RT-05", errno.EMFILE: "RT-06", errno.ENFILE: "RT-06"}
 # SQLite primary result codes are stable, including on Python 3.10 where the
 # module does not export symbolic constants for them.
@@ -85,7 +86,7 @@ def _sqlite_rule(error):
     # sqlite_errorcode lives in the native exception dictionary. Bypass
     # subclass properties and avoid hashing or comparing untrusted keys.
     fields = BaseException.__dict__["__dict__"].__get__(error)
-    if type(fields) is dict and len(fields) <= 32:
+    if type(fields) is dict:
         for key, code in fields.items():
             if type(key) is str and key == "sqlite_errorcode" and type(code) is int:
                 rule = SQLITE_CODES.get(code & 0xff) if 0 <= code <= 0x7fffffff else None
@@ -110,7 +111,7 @@ def classify(error, db_category=None):
         code = OSError.errno.__get__(error)
         if type(code) is int and 0 <= code <= 0x7fffffff and code in OS_CODES:
             return OS_CODES[code], "native_code"
-    for base, rule in RUNTIME + CORE:
+    for base, rule in CLASS_RULES:
         if derives(cls, base):
             return rule, "exception_class"
     return "GENERIC", "unknown"

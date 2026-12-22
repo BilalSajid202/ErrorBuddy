@@ -175,7 +175,7 @@ def analyze(error, tb, suggestions, show_source, show_variables):
     cause, check = RULES[rule]
     variables = []
     example = line = None
-    if tb and rule not in ("RT-07", "RT-08", "GROUP"):
+    if tb and rule not in ("RT-07", "RT-08", "GROUP") and (show_source or rule in KINDS):
         frame = tb.tb_frame
         line = source_line(frame.f_code.co_filename, tb.tb_lineno)
         node = failure_node(line, tb, KINDS.get(rule))
