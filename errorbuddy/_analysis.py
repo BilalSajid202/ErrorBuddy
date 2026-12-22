@@ -4,7 +4,7 @@ import ast
 import difflib
 import sys
 
-from ._rules import RULES, classify
+from ._rules import RULES, classify, derives
 from ._source import failure_node, source_line
 
 MISSING = object()
@@ -132,8 +132,46 @@ def _variables(node, frame):
     return list(names.values())
 
 
+def syntax_field(error, key, expected=str):
+    value = vars(SyntaxError)[key].__get__(error)
+    return value if type(value) is expected else None
+
+
+def _syntax(error, suggestions, show_source):
+    cause, check = RULES["ERR-10"]
+    line = syntax_field(error, "text")
+    line = line.rstrip("\r\n") if line else None
+    example = marker = None
+    offset = syntax_field(error, "offset", int)
+    if line and offset and 1 <= offset <= min(120, len(line) + 1):
+        prefix = line[:offset - 1].expandtabs(8)
+        if len(prefix) < 115 and prefix.isprintable():
+            marker = " " * len(prefix) + "^"
+    if derives(type(error), IndentationError):
+        cause = "The indentation does not match the block structure."
+        check = "Align the block consistently and check tabs and spaces."
+    elif (line and len(line) <= 4096 and syntax_field(error, "msg") == "expected ':'"
+          and not line.rstrip().endswith(":")):
+        candidate = line.strip() + ":"
+        try:
+            tree = ast.parse(candidate + "\n    pass")
+        except (SyntaxError, ValueError, RecursionError):
+            pass
+        else:
+            if len(tree.body) == 1 and isinstance(tree.body[0], (ast.If, ast.For, ast.While,
+                                                                  ast.With, ast.FunctionDef, ast.ClassDef)):
+                cause = "The block header is missing a colon."
+                check = "Add a colon at the end of the header."
+                if show_source and suggestions:
+                    example = candidate
+    return ("ERR-10", cause, check if suggestions else None, line if show_source else None,
+            [], example, marker if show_source else None)
+
+
 def analyze(error, tb, suggestions, show_source, show_variables):
     rule = classify(error)
+    if rule == "ERR-10":
+        return _syntax(error, suggestions, show_source)
     cause, check = RULES[rule]
     variables = []
     example = line = None

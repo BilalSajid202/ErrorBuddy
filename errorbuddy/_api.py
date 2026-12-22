@@ -3,7 +3,7 @@
 import sys
 from threading import local
 
-from ._analysis import analyze, type_name
+from ._analysis import analyze, syntax_field, type_name
 from ._rules import RULES, derives
 
 _installed = None
@@ -24,10 +24,12 @@ def _short(text):
     return text if len(text) <= 120 else text[:117] + "..."
 
 
-def _render(header, cause, check, line, variables, example):
+def _render(header, cause, check, line, variables, example, marker=None):
     rows = [header]
     if line:
-        rows.append("    " + line)
+        rows.append("    " + line.expandtabs(8))
+        if marker:
+            rows.append("    " + marker)
     rows.append("Cause: " + cause)
     if variables:
         rows.append("Variables: " + ", ".join(variables))
@@ -42,7 +44,14 @@ def _report(error, tb, options):
     while tb and tb.tb_next:
         tb = tb.tb_next
     header = type_name(error)
-    if tb:
+    if derives(type(error), SyntaxError):
+        path = syntax_field(error, "filename")
+        number = syntax_field(error, "lineno", int)
+        if path:
+            header += f" at {path}"
+        if number and 0 < number <= sys.maxsize:
+            header += f":{number}" if path else f" at line {number}"
+    elif tb:
         header += f" at {tb.tb_frame.f_code.co_filename}:{tb.tb_lineno}"
     try:
         rule, *parts = analyze(error, tb, *options)
