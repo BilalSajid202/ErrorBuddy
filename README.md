@@ -1,5 +1,9 @@
 # ErrorBuddy
 
+[![PyPI version](https://img.shields.io/pypi/v/errorbuddy-offline)](https://pypi.org/project/errorbuddy-offline/)
+[![Monthly PyPI downloads](https://img.shields.io/pypi/dm/errorbuddy-offline)](https://pypistats.org/packages/errorbuddy-offline)
+[![Build status on main](https://img.shields.io/github/actions/workflow/status/BilalSajid202/ErrorBuddy/acceptance.yml?branch=main&label=build)](https://github.com/BilalSajid202/ErrorBuddy/actions/workflows/acceptance.yml?query=branch%3Amain)
+
 **Offline Python diagnostics for local development and production exception handlers.**
 
 ErrorBuddy adds a short explanation and a next check to a Python failure.
@@ -9,6 +13,12 @@ return a small JSON-compatible event without including the exception message,
 SQL, source code or local values.
 
 **CPython 3.10–3.14** · **Windows, macOS and Linux** · **MIT** · **Zero runtime dependencies**
+
+Install [ErrorBuddy from PyPI](https://pypi.org/project/errorbuddy-offline/) in a fresh virtual environment.
+
+```sh
+pip install errorbuddy-offline
+```
 
 [Install](#installation) · [Quick start](#quick-start) · [CLI](#command-line-runner) ·
 [Python API](#development-api) · [Production](#production-diagnostics) ·
@@ -58,10 +68,23 @@ source .venv/bin/activate
 You can also skip activation and call the environment's interpreter directly
 as `.\.venv\Scripts\python.exe` on Windows or `.venv/bin/python` on macOS and Linux.
 
+### Install from PyPI
+
+Install the latest release and check the version using the same interpreter.
+
+```sh
+python -m pip install errorbuddy-offline
+python -m errorbuddy --version
+```
+
+To pin [version 1.0.0](https://pypi.org/project/errorbuddy-offline/1.0.0/),
+use `python -m pip install errorbuddy-offline==1.0.0`.
+
 ### Install from a wheel
 
-For an offline machine, copy the wheel to the working directory. No build tools
-or package index are needed on the target.
+Download the wheel from [PyPI's release files](https://pypi.org/project/errorbuddy-offline/1.0.0/#files)
+and copy it to the working directory on the offline machine. No build tools or
+package index are needed on the target.
 
 ```sh
 python -m pip install --no-index --no-deps ./errorbuddy_offline-1.0.0-py3-none-any.whl
@@ -70,14 +93,6 @@ python -m pip install --no-index --no-deps ./errorbuddy_offline-1.0.0-py3-none-a
 The [GitHub Actions workflow](https://github.com/BilalSajid202/ErrorBuddy/actions/workflows/acceptance.yml)
 produces a `distributions` artifact containing the wheel and source archive.
 Extract the artifact before installing the wheel.
-
-### Install from PyPI
-
-Once version 1.0.0 is published, install the pinned distribution with
-
-```sh
-python -m pip install errorbuddy-offline==1.0.0
-```
 
 ### Install from a checkout
 
