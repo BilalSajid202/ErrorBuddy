@@ -1,5 +1,12 @@
 # ErrorBuddy changelog
 
+## 1.0.1
+
+The PyPI description now links to the live package and release files, shows
+version, monthly download and build badges, and includes installation commands
+for the latest and pinned releases. The diagnostic rules, public API and
+production event schema are unchanged.
+
 ## 1.0.0
 
 The MIT-licensed distribution is named `errorbuddy-offline`. The Python

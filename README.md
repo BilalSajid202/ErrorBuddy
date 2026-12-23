@@ -77,17 +77,17 @@ python -m pip install errorbuddy-offline
 python -m errorbuddy --version
 ```
 
-To pin [version 1.0.0](https://pypi.org/project/errorbuddy-offline/1.0.0/),
-use `python -m pip install errorbuddy-offline==1.0.0`.
+To pin [version 1.0.1](https://pypi.org/project/errorbuddy-offline/1.0.1/),
+use `python -m pip install errorbuddy-offline==1.0.1`.
 
 ### Install from a wheel
 
-Download the wheel from [PyPI's release files](https://pypi.org/project/errorbuddy-offline/1.0.0/#files)
+Download the wheel from [PyPI's release files](https://pypi.org/project/errorbuddy-offline/1.0.1/#files)
 and copy it to the working directory on the offline machine. No build tools or
 package index are needed on the target.
 
 ```sh
-python -m pip install --no-index --no-deps ./errorbuddy_offline-1.0.0-py3-none-any.whl
+python -m pip install --no-index --no-deps ./errorbuddy_offline-1.0.1-py3-none-any.whl
 ```
 
 The [GitHub Actions workflow](https://github.com/BilalSajid202/ErrorBuddy/actions/workflows/acceptance.yml)
@@ -114,7 +114,7 @@ python -m errorbuddy --version
 python -c "from importlib.metadata import version; import errorbuddy; print(version('errorbuddy-offline'), errorbuddy.__file__)"
 ```
 
-The version should be `1.0.0`, and the module path should point into the
+The version should be `1.0.1`, and the module path should point into the
 environment you installed into.
 
 ## Quick start

@@ -66,7 +66,7 @@ committing. Use a new version for each release.
    environment outside the checkout, smoke-test the released version.
 
 ```sh
-python -m pip install --only-binary=:all: --no-deps errorbuddy-offline==1.0.0
+python -m pip install --only-binary=:all: --no-deps errorbuddy-offline==1.0.1
 python -m errorbuddy --version
 python -c "import errorbuddy as eb; assert eb.diagnose(TimeoutError())['rule_id'] == 'RT-01'"
 ```
